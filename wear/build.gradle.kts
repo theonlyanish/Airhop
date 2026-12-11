@@ -4,13 +4,13 @@ plugins {
 }
 
 android {
-    namespace = "dev.anish.watchcontroller"
+    namespace = "dev.anish.airhop"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "dev.anish.watchcontroller"
+        applicationId = "dev.anish.airhop"
         // HID Device API is Android 9+, Wear OS 3 is API 30.
         minSdk = 30
         targetSdk = 37

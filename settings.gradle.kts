@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Watch Controller"
+rootProject.name = "Airhop"
 include(":wear")

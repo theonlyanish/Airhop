@@ -30,7 +30,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
-          apk="watch-controller-${TAG}.apk"
+          apk="airhop-${TAG}.apk"
           cp wear/build/outputs/apk/release/wear-release.apk "$apk"
           cat > notes.md <<'EOF'
           Wear OS APK for sideloading onto a watch (Wear OS 3+).

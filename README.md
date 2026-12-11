@@ -1,10 +1,11 @@
-# Watch Controller
+# Airhop
 
-[![Tests](https://github.com/theonlyanish/Watch-Controller/actions/workflows/test.yml/badge.svg)](https://github.com/theonlyanish/Watch-Controller/actions/workflows/test.yml)
+[![Tests](https://github.com/theonlyanish/Airhop/actions/workflows/test.yml/badge.svg)](https://github.com/theonlyanish/Airhop/actions/workflows/test.yml)
 
 A Wear OS app that turns a Pixel Watch into a Bluetooth mouse and media remote for a Windows PC
 or Mac. Point at the screen by moving your hand, click with a tap or a pinch, skip tracks with a
-flick of the wrist, and switch between computers by pointing your arm at the one you want.
+flick of the wrist, and swing your arm past the edge of one screen to hop the cursor onto the
+next computer.
 Nothing is installed on the computer: the watch shows up as an ordinary Bluetooth HID device.
 
 <!-- Demo: add a short clip or GIF of the watch and the screen together here. -->
@@ -39,29 +40,29 @@ once the arm is 8° past the current screen's edge and inside another's span, th
 already pinned against that edge by the host. The watch switches to the other computer, then
 sends a burst of full-speed reports toward the edge it entered from, so the cursor appears there
 and follows on. Requiring the arm to be inside the target span gives hysteresis for free, and a
-short cooldown stops a hop bouncing straight back ([`CursorFlow`](wear/src/main/java/dev/anish/watchcontroller/input/CursorFlow.kt)).
+short cooldown stops a hop bouncing straight back ([`CursorFlow`](wear/src/main/java/dev/anish/airhop/input/CursorFlow.kt)).
 
 **Pointing at a computer to pick it.** The rotation vector (gyro, accelerometer and
 magnetometer) gives the forearm's compass heading. Each computer gets a saved heading, and the
-nearest one within 25° is the target ([`Aim`](wear/src/main/java/dev/anish/watchcontroller/input/Aim.kt)).
+nearest one within 25° is the target ([`Aim`](wear/src/main/java/dev/anish/airhop/input/Aim.kt)).
 Indoors, steel and electronics bend the magnetic field, so the heading isn't true north, but it
 repeats from the same spot, which is all matching needs. Headings are smoothed as unit vectors
 so passing through north doesn't swing the average the long way round. The compass only runs
 while the app is in front and at least one direction is saved.
 
 **Room-frame motion, not watch-frame.** A gyroscope reports rotation about the watch's own axes,
-so a cursor driven by them goes diagonal as soon as the wrist is rolled. [`WorldRates`](wear/src/main/java/dev/anish/watchcontroller/input/WorldRates.kt)
+so a cursor driven by them goes diagonal as soon as the wrist is rolled. [`WorldRates`](wear/src/main/java/dev/anish/airhop/input/WorldRates.kt)
 projects each gyro sample onto true vertical (from gravity) and onto the level axis across the
 forearm, so left/right and up/down mean the same thing however the wrist is turned.
 
 **Rate-based, clutched control.** Nothing is integrated into an absolute position, so there is no
 drift, and releasing and re-engaging never makes the cursor jump. Touch-down starts the gyro so it
 is warm, but the cursor only follows once the touch outlasts a tap; the jolt of the finger
-landing is discarded ([`AirPointer`](wear/src/main/java/dev/anish/watchcontroller/input/AirPointer.kt)).
+landing is discarded ([`AirPointer`](wear/src/main/java/dev/anish/airhop/input/AirPointer.kt)).
 
-**Smoothing without lag.** Each axis runs through a [One Euro filter](wear/src/main/java/dev/anish/watchcontroller/input/OneEuro.kt)
+**Smoothing without lag.** Each axis runs through a [One Euro filter](wear/src/main/java/dev/anish/airhop/input/OneEuro.kt)
 (Casiez et al., 2012): heavy smoothing when the hand is slow, to remove tremor, and almost none
-when it is fast, to avoid lag. [`PointerMapper`](wear/src/main/java/dev/anish/watchcontroller/input/PointerMapper.kt)
+when it is fast, to avoid lag. [`PointerMapper`](wear/src/main/java/dev/anish/airhop/input/PointerMapper.kt)
 then applies a soft deadband (a resting hand holds the cursor still, with no speed jump where
 motion starts) and a smoothstep acceleration curve, so small moves are precise and large ones
 cross the screen. Sub-pixel remainders and anything past one report's ±127 carry into the next
@@ -70,7 +71,7 @@ report instead of being lost.
 **Clicking without moving the cursor.** A double pinch moves the wrist, and the system reports the
 gesture a moment later, by which time the cursor has drifted off target. The pointer keeps a short
 history of what it sent, rewinds the last 300 ms of motion, freezes briefly, then clicks
-([`OneHandClick`](wear/src/main/java/dev/anish/watchcontroller/input/OneHandClick.kt)).
+([`OneHandClick`](wear/src/main/java/dev/anish/airhop/input/OneHandClick.kt)).
 
 **Ordering on the sensor thread.** Moves are sent from the sensor thread. Drag start, release and
 the final button-up are posted to that same thread, so a late move report can never arrive after
@@ -79,10 +80,10 @@ the button is released and turn a drag into a stray click.
 **Gestures that don't misfire.** The flick detector requires the yaw rate to cross a threshold,
 dominate the other axes, and sweep a minimum angle within a short window, then locks out the
 opposite direction so the return stroke doesn't fire too
-([`FlickDetector`](wear/src/main/java/dev/anish/watchcontroller/input/FlickDetector.kt)).
+([`FlickDetector`](wear/src/main/java/dev/anish/airhop/input/FlickDetector.kt)).
 
 The detection and mapping logic is plain Kotlin with no Android dependencies, and is covered by
-unit tests in [`wear/src/test`](wear/src/test/java/dev/anish/watchcontroller).
+unit tests in [`wear/src/test`](wear/src/test/java/dev/anish/airhop).
 
 ## Build and install
 
@@ -167,7 +168,7 @@ pointer still zone and speeds, and dwell time; changes apply to the next gesture
 calibration wizard (first launch, or Tuning → Calibrate again) sets the knob, flick and still
 zone from your own movements.
 
-**Tile**: add "Watch Controller" from the watch's tile list. It shows the connected computer
+**Tile**: add "Airhop" from the watch's tile list. It shows the connected computer
 and opens Media or Pointer; the mode used last is highlighted, and the launcher also reopens it.
 
 **Only while in use**: the link to the computer exists only while the app is open, plus 30
@@ -179,7 +180,7 @@ this session.
 ## Project layout
 
 ```
-wear/src/main/java/dev/anish/watchcontroller/
+wear/src/main/java/dev/anish/airhop/
   hid/       HID descriptor, Bluetooth link and foreground service, paired hosts
   input/     sensors, filtering, pointer and gesture mapping
   output/    routes media keys to the computer or the watch
@@ -233,7 +234,7 @@ every 5 minutes (`adb logcat -s Battery`).
 
 - Developed and tested on a Pixel Watch 4. Other watches should work
   (Wear OS 3+, HID Device profile support), but gesture thresholds may need retuning.
-- Default thresholds and gains in [`Tunables`](wear/src/main/java/dev/anish/watchcontroller/config/Tunables.kt)
+- Default thresholds and gains in [`Tunables`](wear/src/main/java/dev/anish/airhop/config/Tunables.kt)
   were tuned by hand on the device; the calibration wizard adjusts the knob, flick and still zone
   per wearer from a few seconds of movement, not from a large recorded dataset.
 - One-handed gestures (double pinch, wrist turn) need Wear OS 7 or later; on older watches the
